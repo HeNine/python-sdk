@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 from typing import Generic, Literal, Protocol, TypeVar
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
+from uuid import uuid4
 
 from pydantic import AnyUrl, BaseModel
 
-from mcp.shared.auth import OAuthClientInformationFull, OAuthToken
+from mcp.shared.auth import OAuthClientInformationFull, OAuthClientMetadata, OAuthToken
 
 
 class AuthorizationParams(BaseModel):
@@ -104,6 +105,24 @@ AccessTokenT = TypeVar("AccessTokenT", bound=AccessToken)
 
 
 class OAuthAuthorizationServerProvider(Protocol, Generic[AuthorizationCodeT, RefreshTokenT, AccessTokenT]):
+
+    async def generate_client_id(
+        self,
+        client_metadata: OAuthClientMetadata,
+        client_id_issued_at: int,
+        client_secret: str | None,
+        client_secret_expires_at: int | None,
+    ) -> str:
+        """Generates a new client ID.
+        The default implementation generates a random UUID4 string.
+
+        Args:
+            client_metadata: The client metadata provided during registration.
+        Returns:
+            A new client ID.
+        """
+        return str(uuid4())
+
     async def get_client(self, client_id: str) -> OAuthClientInformationFull | None:
         """
         Retrieves client information by client ID.

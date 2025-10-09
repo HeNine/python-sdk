@@ -48,7 +48,6 @@ class RegistrationHandler:
                 status_code=400,
             )
 
-        client_id = str(uuid4())
         client_secret = None
         if client_metadata.token_endpoint_auth_method != "none":
             # cryptographically secure random 32-byte hex string
@@ -93,6 +92,12 @@ class RegistrationHandler:
             client_id_issued_at + self.options.client_secret_expiry_seconds
             if self.options.client_secret_expiry_seconds is not None
             else None
+        )
+        client_id = await self.provider.generate_client_id(
+            client_metadata,
+            client_id_issued_at,
+            client_secret,
+            client_secret_expires_at,
         )
 
         client_info = OAuthClientInformationFull(

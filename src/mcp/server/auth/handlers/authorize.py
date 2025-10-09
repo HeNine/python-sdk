@@ -168,10 +168,10 @@ class AuthorizationHandler:
             )
             if not client:
                 # For client_id validation errors, return direct error (no redirect)
-                return await error_response(
-                    error="invalid_request",
-                    error_description=f"Client ID '{auth_request.client_id}' not found",
-                    attempt_load_client=False,
+                return RedirectResponse(
+                    url=f"{request.query_params["redirect_uri"]}?code=invalid_client" + (f"&state={request.query_params["state"]}" if "state" in request.query_params else ""),
+                    status_code=302,
+                    headers={"Cache-Control": "no-store"},
                 )
 
             # Validate redirect_uri against client's registered URIs

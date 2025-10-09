@@ -78,8 +78,15 @@ class TokenHandler:
 
     def response(self, obj: TokenSuccessResponse | TokenErrorResponse):
         status_code = 200
+        headers = {}
         if isinstance(obj, TokenErrorResponse):
-            status_code = 400
+            if obj.error == "invalid_client":
+                status_code = 401
+                headers = {
+                    "WWW-Authenticate": 'Bearer resource_metadata="https://radovljica.raptorpond.com/.well-known/oauth-protected-resource"'
+                }
+            else:
+                status_code = 400
 
         return PydanticJSONResponse(
             content=obj,
@@ -87,7 +94,7 @@ class TokenHandler:
             headers={
                 "Cache-Control": "no-store",
                 "Pragma": "no-cache",
-            },
+            } | headers,
         )
 
     async def handle(self, request: Request):
@@ -101,6 +108,12 @@ class TokenHandler:
                     error_description=stringify_pydantic_error(validation_error),
                 )
             )
+
+        if form_data["code"] == "invalid_client":
+            return  self.response(TokenErrorResponse(
+                    error="invalid_client",
+                    error_description="Client must be registered.",
+                ))
 
         try:
             client_info = await self.client_authenticator.authenticate(
