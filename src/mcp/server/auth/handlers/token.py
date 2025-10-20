@@ -109,7 +109,7 @@ class TokenHandler:
                 )
             )
 
-        if form_data["code"] == "invalid_client":
+        if isinstance(token_request, AuthorizationCodeRequest) and token_request.code == "invalid_client":
             return  self.response(TokenErrorResponse(
                     error="invalid_client",
                     error_description="Client must be registered.",
